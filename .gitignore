@@ -3,11 +3,17 @@
 # dependencies
 node_modules/
 
-# Expo
+# Expo & EAS
 .expo/
+.eas/
 dist/
 web-build/
 expo-env.d.ts
+*.ipa
+*.apk
+*.aab
+*.tgz
+*.tar.gz
 
 # Native
 .kotlin/
@@ -21,19 +27,35 @@ expo-env.d.ts
 # Metro
 .metro-health-check*
 
-# debug
+# debug & logs
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.log*
+*.log
 
-# macOS
+# macOS / OS & editor swap files
 .DS_Store
+._*
+Thumbs.db
 *.pem
+*.swp
+*.swo
+*~
 
-# typescript
+# typescript, lint & tests
 *.tsbuildinfo
+*.eslintcache
+.cache/
+coverage/
 
-example
+# local SQLite databases
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
 
 # generated native folders
 /ios
@@ -44,8 +66,14 @@ example
 .env.*
 !.env.example
 
-# Claude Code
+# Claude Code (mantém CLAUDE.md, .claude/settings.json, .claude/commands/ e .claude/skills/ versionados)
+CLAUDE.local.md
 .claude/settings.local.json
+.claude/memory/
+
+# Other AI tools & local context packs
+.gemini/
+repomix-output.*
 
 # graphify: grafo e cache gerados localmente (refaça com `graphify update .`)
 graphify-out/
