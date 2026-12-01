@@ -55,3 +55,11 @@ Este workspace será integrado futuramente a rotinas automatizadas (scripts de p
 ## Uso do Graphify (Mapa de Dependências)
 
 - Antes de fazer code review ou analisar impacto de alterações, consulte `@graphify-out/GRAPH_REPORT.md` ou execute `graphify query "<termo>"` / `graphify path <A> <B>` no terminal (somente leitura) para rastrear dependências entre componentes.
+
+## Desenvolvimento de ADRs
+
+O desenvolvimento de ADRs é imperativo para que eu tenha entendido sobre o que o código se trata e será importante para documentações futuras.
+
+- Quando solicitado a gerar um ADR, sugira os temas, mas acate a minha palavra final.
+- Gere um template já preenchido para que eu revise caso necessário (afinal, você não terá acesso total ao motivo pelo qual certas decisões foram tomadas).
+- Quando houver dúvida sobre o por que uma decisão foi tomada, pergunte para que seja oferecida clareza.
