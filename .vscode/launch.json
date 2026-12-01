@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug Expo",
+      "request": "attach",
+      "type": "expo",
+      "bundlerHost": "localhost",
+      "bundlerPort": "8081"
+    }
+  ]
+}

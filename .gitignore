@@ -78,3 +78,6 @@ repomix-output.*
 # graphify: grafo e cache gerados localmente (refaça com `graphify update .`)
 graphify-out/
 *.graphify-bak
+
+# local docs
+docs/guia_de_engenharia_de_software_solo_ipc.md
