@@ -1,9 +1,15 @@
 import type { ReactNode } from 'react';
-import { Platform, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+  type ScrollViewProps,
+} from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/ui/themed-text';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -19,7 +25,11 @@ export function Screen({
   actions,
   children,
   ...scrollProps
-}: { title: string; actions?: ReactNode; children: ReactNode } & ScrollViewProps) {
+}: {
+  title: string;
+  actions?: ReactNode;
+  children: ReactNode;
+} & ScrollViewProps) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
 
@@ -37,7 +47,8 @@ export function Screen({
             },
       ]}
       keyboardShouldPersistTaps="handled"
-      {...scrollProps}>
+      {...scrollProps}
+    >
       <View style={styles.inner}>
         <View style={styles.header}>
           <ThemedText style={styles.title} accessibilityRole="header">
@@ -67,12 +78,19 @@ export function FormScroll({
   return (
     <KeyboardAwareScrollView
       style={{ flex: 1, backgroundColor: theme.background }}
-      contentContainerStyle={[styles.content, { paddingTop: Spacing.three, paddingBottom: insets.bottom + Spacing.five }]}
+      contentContainerStyle={[
+        styles.content,
+        {
+          paddingTop: Spacing.three,
+          paddingBottom: insets.bottom + Spacing.five,
+        },
+      ]}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       contentInsetAdjustmentBehavior="automatic"
       bottomOffset={Spacing.four}
-      enabled={keyboardAware}>
+      enabled={keyboardAware}
+    >
       <View style={[styles.inner, { gap: Spacing.four }]}>{children}</View>
     </KeyboardAwareScrollView>
   );

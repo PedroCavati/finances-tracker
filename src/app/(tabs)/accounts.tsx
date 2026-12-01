@@ -2,17 +2,24 @@ import { router } from 'expo-router';
 import { Fragment } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { Badge, Button, Card, EmptyState, IconButton, SectionTitle } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  IconButton,
+  SectionTitle,
+} from '@/components/ui/base';
+import { Screen } from '@/components/ui/screen';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import { listAccounts } from '@/db/queries';
 import { ACCOUNT_TYPE_LABELS, type AccountWithBalance } from '@/db/types';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
-import { today } from '@/lib/dates';
 import { listCardBills, type CardBill } from '@/lib/card-bills';
 import { describeBill, type Bill } from '@/lib/credit-card';
+import { today } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
 // ─── Tela ─────────────────────────────────────────────────────────────────────
@@ -26,8 +33,14 @@ export default function AccountsScreen() {
   const date = today();
 
   // Dados do banco (inclui as arquivadas)
-  const { data: accounts } = useQuery((db) => listAccounts(db, date, true), date);
-  const { data: cardBills } = useQuery((db) => listCardBills(db, date), `bills:${date}`);
+  const { data: accounts } = useQuery(
+    (db) => listAccounts(db, date, true),
+    date,
+  );
+  const { data: cardBills } = useQuery(
+    (db) => listCardBills(db, date),
+    `bills:${date}`,
+  );
   const bills = new Map((cardBills ?? []).map((b) => [b.card.id, b]));
 
   // Valores calculados. O total só soma as contas ativas.
@@ -41,13 +54,26 @@ export default function AccountsScreen() {
   return (
     <Screen
       title="Contas"
-      actions={<IconButton icon={{ ios: 'plus', android: 'add', web: 'add' }} label="Nova conta" onPress={newAccount} filled />}>
+      actions={
+        <IconButton
+          icon={{ ios: 'plus', android: 'add', web: 'add' }}
+          label="Nova conta"
+          onPress={newAccount}
+          filled
+        />
+      }
+    >
       {/* Saldo total */}
       <Card style={styles.totalCard}>
         <ThemedText type="small" themeColor="textSecondary">
           Saldo total
         </ThemedText>
-        <ThemedText style={[styles.total, { color: total < 0 ? theme.expense : theme.text }]}>
+        <ThemedText
+          style={[
+            styles.total,
+            { color: total < 0 ? theme.expense : theme.text },
+          ]}
+        >
           {formatMoney(total)}
         </ThemedText>
       </Card>
@@ -90,7 +116,11 @@ function AccountGroup({
     <Card style={styles.list}>
       {accounts.map((account, index) => (
         <Fragment key={account.id}>
-          {index > 0 && <View style={[styles.separator, { backgroundColor: theme.border }]} />}
+          {index > 0 && (
+            <View
+              style={[styles.separator, { backgroundColor: theme.border }]}
+            />
+          )}
           <Pressable
             accessibilityRole="button"
             onPress={() =>
@@ -100,9 +130,17 @@ function AccountGroup({
                 params: { id: String(account.id) },
               })
             }
-            style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }, account.archived ? { opacity: 0.6 } : null]}>
+            style={({ pressed }) => [
+              styles.row,
+              pressed && { opacity: 0.6 },
+              account.archived ? { opacity: 0.6 } : null,
+            ]}
+          >
             <Badge icon={account.icon} color={account.color} />
-            <AccountRowContent account={account} bill={bills.get(account.id)?.bill} />
+            <AccountRowContent
+              account={account}
+              bill={bills.get(account.id)?.bill}
+            />
           </Pressable>
         </Fragment>
       ))}
@@ -114,7 +152,13 @@ function AccountGroup({
  * Nome, descrição e valor de uma conta. Cartão com fatura: a situação da fatura e quanto
  * falta pagar dela (em vermelho se venceu). Outras contas: o tipo e o saldo.
  */
-function AccountRowContent({ account, bill }: { account: AccountWithBalance; bill?: Bill }) {
+function AccountRowContent({
+  account,
+  bill,
+}: {
+  account: AccountWithBalance;
+  bill?: Bill;
+}) {
   const theme = useTheme();
   const remaining = bill ? Math.max(bill.total - bill.paid, 0) : 0;
   const value = bill ? remaining : account.balance;
@@ -128,7 +172,11 @@ function AccountRowContent({ account, bill }: { account: AccountWithBalance; bil
           {bill ? describeBill(bill) : ACCOUNT_TYPE_LABELS[account.type]}
         </ThemedText>
       </View>
-      <ThemedText style={[styles.balance, negative && { color: theme.expense }]}>{formatMoney(value)}</ThemedText>
+      <ThemedText
+        style={[styles.balance, negative && { color: theme.expense }]}
+      >
+        {formatMoney(value)}
+      </ThemedText>
     </>
   );
 }

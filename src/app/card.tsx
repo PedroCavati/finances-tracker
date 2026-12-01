@@ -2,11 +2,17 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { BudgetBar } from '@/components/budget-bar';
-import { MonthSwitcher } from '@/components/month-switcher';
-import { ThemedText } from '@/components/themed-text';
-import { TransactionList } from '@/components/transaction-list';
-import { Button, Card, EmptyState, HeaderButton, SectionTitle } from '@/components/ui';
+import { BudgetBar } from '@/components/finance/budget-bar';
+import { TransactionList } from '@/components/finance/transaction-list';
+import {
+  Button,
+  Card,
+  EmptyState,
+  HeaderButton,
+  SectionTitle,
+} from '@/components/ui/base';
+import { MonthSwitcher } from '@/components/ui/month-switcher';
+import { ThemedText } from '@/components/ui/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { getAccount, listCardMovements, listTransactions } from '@/db/queries';
 import { useQuery } from '@/hooks/use-query';
@@ -58,25 +64,51 @@ export default function CardScreen() {
     const card = await getAccount(db, cardId);
     if (!card?.closing_day || !card.due_day) return { card, billing: null };
 
-    const billingCard = { ...card, closing_day: card.closing_day, due_day: card.due_day };
+    const billingCard = {
+      ...card,
+      closing_day: card.closing_day,
+      due_day: card.due_day,
+    };
     const movements = await listCardMovements(db, cardId);
     const shown = month ?? defaultBillMonth(billingCard, movements, now);
     const [bill] = summarizeBills(billingCard, movements, [shown], now);
-    const nextMonths = Array.from({ length: UPCOMING_BILLS }, (_, i) => shiftMonth(shown, i + 1));
-    const upcoming = summarizeBills(billingCard, movements, nextMonths, now).filter((b) => b.total > 0);
+    const nextMonths = Array.from({ length: UPCOMING_BILLS }, (_, i) =>
+      shiftMonth(shown, i + 1),
+    );
+    const upcoming = summarizeBills(
+      billingCard,
+      movements,
+      nextMonths,
+      now,
+    ).filter((b) => b.total > 0);
 
     // Lançamentos do período da fatura, sem os pagamentos (que quitam a fatura anterior).
-    const items = (await listTransactions(db, { accountId: cardId, start: bill.start, end: bill.end, limit: 500 }))
-      .filter((t) => !(t.kind === 'transfer' && t.to_account_id === cardId));
+    const items = (
+      await listTransactions(db, {
+        accountId: cardId,
+        start: bill.start,
+        end: bill.end,
+        limit: 500,
+      })
+    ).filter((t) => !(t.kind === 'transfer' && t.to_account_id === cardId));
 
-    return { card, billing: { bill, upcoming, items, used: usedLimit(billingCard, movements, now) } };
+    return {
+      card,
+      billing: {
+        bill,
+        upcoming,
+        items,
+        used: usedLimit(billingCard, movements, now),
+      },
+    };
   }, `card:${cardId}:${month}:${now}`);
 
   const card = data?.card;
   const billing = data?.billing;
 
   // Ações
-  const edit = () => router.push({ pathname: '/account', params: { id: String(cardId) } });
+  const edit = () =>
+    router.push({ pathname: '/account', params: { id: String(cardId) } });
 
   return (
     <>
@@ -90,7 +122,8 @@ export default function CardScreen() {
       <ScrollView
         style={{ flex: 1, backgroundColor: theme.background }}
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="automatic">
+        contentInsetAdjustmentBehavior="automatic"
+      >
         <View style={styles.inner}>
           {/* Cartão sem fechamento e vencimento: não há como montar faturas */}
           {data && !billing && (
@@ -109,10 +142,13 @@ export default function CardScreen() {
                   <ThemedText type="small" themeColor="textSecondary">
                     Limite disponível
                   </ThemedText>
-                  <ThemedText style={styles.big}>{formatMoney(card.credit_limit - billing.used)}</ThemedText>
+                  <ThemedText style={styles.big}>
+                    {formatMoney(card.credit_limit - billing.used)}
+                  </ThemedText>
                   <BudgetBar spent={billing.used} budget={card.credit_limit} />
                   <ThemedText type="small" themeColor="textSecondary">
-                    {formatMoney(billing.used)} usados de {formatMoney(card.credit_limit)}
+                    {formatMoney(billing.used)} usados de{' '}
+                    {formatMoney(card.credit_limit)}
                   </ThemedText>
                 </Card>
               )}
@@ -120,7 +156,9 @@ export default function CardScreen() {
               {/* Fatura escolhida */}
               <BillCard
                 bill={billing.bill}
-                onMove={(delta) => setMonth(shiftMonth(billing.bill.month, delta))}
+                onMove={(delta) =>
+                  setMonth(shiftMonth(billing.bill.month, delta))
+                }
                 onReset={() => setMonth(null)}
                 onPay={(remaining) =>
                   router.push({
@@ -137,10 +175,17 @@ export default function CardScreen() {
 
               {/* Próximas faturas (parcelas já lançadas) */}
               {billing.upcoming.length > 0 && (
-                <ThemedText type="small" themeColor="textSecondary" style={styles.upcoming}>
+                <ThemedText
+                  type="small"
+                  themeColor="textSecondary"
+                  style={styles.upcoming}
+                >
                   Próximas:{' '}
                   {billing.upcoming
-                    .map((b) => `${formatMonthShort(`${b.month}-01`)} ${formatMoney(b.total)}`)
+                    .map(
+                      (b) =>
+                        `${formatMonthShort(`${b.month}-01`)} ${formatMoney(b.total)}`,
+                    )
                     .join(' · ')}
                 </ThemedText>
               )}
@@ -191,7 +236,11 @@ function BillCard({
 
   return (
     <Card style={styles.billCard}>
-      <MonthSwitcher monthStart={`${bill.month}-01`} onMove={onMove} onReset={onReset} />
+      <MonthSwitcher
+        monthStart={`${bill.month}-01`}
+        onMove={onMove}
+        onReset={onReset}
+      />
 
       {/* Total e situação */}
       <View style={styles.billHeader}>
@@ -203,7 +252,8 @@ function BillCard({
 
       {/* Datas e pagamento */}
       <ThemedText type="small" themeColor="textSecondary">
-        Fecha {formatShortDate(bill.closing)} · Vence {formatShortDate(bill.due)}
+        Fecha {formatShortDate(bill.closing)} · Vence{' '}
+        {formatShortDate(bill.due)}
       </ThemedText>
       {bill.paid > 0 && remaining > 0 && (
         <ThemedText type="small" themeColor="textSecondary">
@@ -211,7 +261,12 @@ function BillCard({
         </ThemedText>
       )}
 
-      {canPay && <Button title={`Pagar ${formatMoney(remaining)}`} onPress={() => onPay(remaining)} />}
+      {canPay && (
+        <Button
+          title={`Pagar ${formatMoney(remaining)}`}
+          onPress={() => onPay(remaining)}
+        />
+      )}
     </Card>
   );
 }

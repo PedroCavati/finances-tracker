@@ -3,10 +3,17 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { AmountInput, IconPicker, SwatchPicker } from '@/components/pickers';
-import { FormScroll } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Chip, Field, HeaderButton, Segmented, TextField } from '@/components/ui';
+import {
+  Button,
+  Chip,
+  Field,
+  HeaderButton,
+  Segmented,
+  TextField,
+} from '@/components/ui/base';
+import { AmountInput, IconPicker, SwatchPicker } from '@/components/ui/pickers';
+import { FormScroll } from '@/components/ui/screen';
+import { ThemedText } from '@/components/ui/themed-text';
 import { ACCOUNT_ICON_KEYS } from '@/constants/icons';
 import { Spacing } from '@/constants/theme';
 import {
@@ -16,7 +23,11 @@ import {
   saveAccount,
   setAccountArchived,
 } from '@/db/queries';
-import { ACCOUNT_TYPE_LABELS, type Account, type AccountType } from '@/db/types';
+import {
+  ACCOUNT_TYPE_LABELS,
+  type Account,
+  type AccountType,
+} from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
 import { billMonthOf, dueDate } from '@/lib/credit-card';
 import { formatShortDate, today } from '@/lib/dates';
@@ -43,7 +54,9 @@ export default function AccountForm() {
 
   // Campos. `loaded`: undefined = carregando, null = conta nova, Account = a conta salva.
   // O saldo fica sempre positivo no campo; `negative` guarda o sinal.
-  const [loaded, setLoaded] = useState<Account | null | undefined>(id ? undefined : null);
+  const [loaded, setLoaded] = useState<Account | null | undefined>(
+    id ? undefined : null,
+  );
   const [name, setName] = useState('');
   const [type, setType] = useState<AccountType>('checking');
   const [balance, setBalance] = useState(0);
@@ -104,7 +117,7 @@ export default function AccountForm() {
           due_day: due,
           credit_limit: creditLimit,
         },
-        id
+        id,
       );
       router.back();
     } catch (error) {
@@ -132,7 +145,7 @@ export default function AccountForm() {
             router.back();
           },
         },
-      ]
+      ],
     );
   }
 
@@ -145,20 +158,28 @@ export default function AccountForm() {
   // ── Formulário ──
 
   // Enquanto carrega, só o cabeçalho.
-  if (id && loaded === undefined) return <Stack.Screen options={{ title: 'Conta' }} />;
+  if (id && loaded === undefined)
+    return <Stack.Screen options={{ title: 'Conta' }} />;
 
   return (
     <>
       <Stack.Screen
         options={{
           title: id ? 'Editar conta' : 'Nova conta',
-          headerLeft: () => <HeaderButton title="Cancelar" onPress={() => router.back()} />,
+          headerLeft: () => (
+            <HeaderButton title="Cancelar" onPress={() => router.back()} />
+          ),
         }}
       />
       <FormScroll keyboardAware={!amountFocused}>
         {/* Nome e tipo. Ao criar, o tipo também troca o ícone. */}
         <Field label="Nome">
-          <TextField value={name} onChangeText={setName} placeholder="Ex.: Nubank, Itaú, Carteira" autoFocus={!id} />
+          <TextField
+            value={name}
+            onChangeText={setName}
+            placeholder="Ex.: Nubank, Itaú, Carteira"
+            autoFocus={!id}
+          />
         </Field>
 
         <Field label="Tipo">
@@ -185,7 +206,9 @@ export default function AccountForm() {
                 <Field label="Fecha no dia">
                   <TextField
                     value={closingDay}
-                    onChangeText={(text) => setClosingDay(text.replace(/\D/g, ''))}
+                    onChangeText={(text) =>
+                      setClosingDay(text.replace(/\D/g, ''))
+                    }
                     placeholder="Ex.: 3"
                     keyboardType="number-pad"
                     maxLength={2}
@@ -204,13 +227,21 @@ export default function AccountForm() {
                 </Field>
               </View>
             </View>
-            <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={styles.hint}
+            >
               {closing && due
                 ? `Uma compra feita hoje entra na fatura que vence em ${formatShortDate(dueDate(billMonthOf(today(), closing), closing, due))}.`
                 : 'Informe os dias de 1 a 31, como aparecem na fatura do banco.'}
             </ThemedText>
             <Field label="Limite">
-              <AmountInput value={creditLimit} onChange={setCreditLimit} onFocusChange={setAmountFocused} />
+              <AmountInput
+                value={creditLimit}
+                onChange={setCreditLimit}
+                onFocusChange={setAmountFocused}
+              />
             </Field>
           </>
         )}
@@ -233,7 +264,11 @@ export default function AccountForm() {
               onChange={(v) => setNegative(v === 'neg')}
               options={[
                 { value: 'pos', label: 'Positivo' },
-                { value: 'neg', label: 'Negativo / dívida', color: theme.expense },
+                {
+                  value: 'neg',
+                  label: 'Negativo / dívida',
+                  color: theme.expense,
+                },
               ]}
             />
             <AmountInput
@@ -251,7 +286,12 @@ export default function AccountForm() {
         </Field>
 
         <Field label="Ícone">
-          <IconPicker icons={ACCOUNT_ICON_KEYS} value={icon} color={color} onChange={setIcon} />
+          <IconPicker
+            icons={ACCOUNT_ICON_KEYS}
+            value={icon}
+            color={color}
+            onChange={setIcon}
+          />
         </Field>
 
         {/* Botões: salvar e, ao editar, ver lançamentos, arquivar e apagar */}
@@ -264,11 +304,22 @@ export default function AccountForm() {
                 variant="secondary"
                 onPress={() => {
                   router.back();
-                  router.navigate({ pathname: '/transactions', params: { accountId: String(id) } });
+                  router.navigate({
+                    pathname: '/transactions',
+                    params: { accountId: String(id) },
+                  });
                 }}
               />
-              <Button title={loaded?.archived ? 'Desarquivar' : 'Arquivar'} variant="secondary" onPress={onToggleArchive} />
-              <Button title="Apagar conta" variant="danger" onPress={onDelete} />
+              <Button
+                title={loaded?.archived ? 'Desarquivar' : 'Arquivar'}
+                variant="secondary"
+                onPress={onToggleArchive}
+              />
+              <Button
+                title="Apagar conta"
+                variant="danger"
+                onPress={onDelete}
+              />
             </>
           )}
         </View>

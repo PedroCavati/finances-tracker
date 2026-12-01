@@ -1,6 +1,6 @@
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { distributeInstallments } from '@/lib/credit-card';
@@ -53,7 +53,7 @@ export function InstallmentList({
       ],
       'plain-text',
       centsToInput(current),
-      'decimal-pad'
+      'decimal-pad',
     );
 
   return (
@@ -68,14 +68,26 @@ export function InstallmentList({
             accessibilityRole="button"
             accessibilityLabel={`Parcela ${i + 1} de ${count}, ${value === null ? 'a calcular' : formatMoney(value)}. Toque para editar.`}
             onPress={() => edit(i, value ?? 0)}
-            style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>
-            <ThemedText type="small" themeColor="textSecondary" style={styles.number}>
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}
+          >
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={styles.number}
+            >
               {i + 1}/{count}
             </ThemedText>
-            <ThemedText type="small" themeColor="textSecondary" style={styles.month}>
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={styles.month}
+            >
               {formatMonthShort(date)}
             </ThemedText>
-            <ThemedText type={isFixed ? 'smallBold' : 'small'} style={styles.amount}>
+            <ThemedText
+              type={isFixed ? 'smallBold' : 'small'}
+              style={styles.amount}
+            >
               {value === null ? '—' : formatMoney(value)}
             </ThemedText>
           </Pressable>
@@ -84,7 +96,11 @@ export function InstallmentList({
 
       {/* Rodapé: dica, ou a diferença quando a conta não fecha */}
       {result.ok ? (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.footer}>
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          style={styles.footer}
+        >
           Toque numa parcela para mudar o valor.
         </ThemedText>
       ) : (
@@ -94,7 +110,10 @@ export function InstallmentList({
               ? `Faltam ${formatMoney(result.difference)} para chegar ao total.`
               : `As parcelas passam do total em ${formatMoney(-result.difference)}.`}
           </ThemedText>
-          <Pressable onPress={() => onChangeFixed(fixed.map(() => null))} hitSlop={8}>
+          <Pressable
+            onPress={() => onChangeFixed(fixed.map(() => null))}
+            hitSlop={8}
+          >
             <ThemedText type="small" style={{ color: theme.tint }}>
               Desfazer valores editados
             </ThemedText>

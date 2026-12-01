@@ -5,7 +5,7 @@ import {
   describeSchedule,
   nextOccurrence,
   occurrencesUntil,
-} from '../src/lib/recurrences';
+} from '../../src/lib/recurrences';
 
 describe('recurrences', () => {
   describe('nextOccurrence', () => {

@@ -2,12 +2,23 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { TransactionList } from '@/components/transaction-list';
-import { Chip, EmptyState, Field, IconButton, TextField } from '@/components/ui';
+import { TransactionList } from '@/components/finance/transaction-list';
+import {
+  Chip,
+  EmptyState,
+  Field,
+  IconButton,
+  TextField,
+} from '@/components/ui/base';
+import { Screen } from '@/components/ui/screen';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
-import { listAccounts, listCategories, listTransactions, type TransactionFilters } from '@/db/queries';
+import {
+  listAccounts,
+  listCategories,
+  listTransactions,
+  type TransactionFilters,
+} from '@/db/queries';
 import type { TransactionKind } from '@/db/types';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
@@ -37,7 +48,10 @@ const KINDS: { value: TransactionKind | null; label: string }[] = [
 const LIMIT = 300;
 
 /** Datas de início e fim de cada período. "Tudo" não tem limite de datas. */
-function periodRange(period: Period, now: string): { start?: string; end?: string } {
+function periodRange(
+  period: Period,
+  now: string,
+): { start?: string; end?: string } {
   switch (period) {
     case 'month':
       return monthRange(now);
@@ -46,7 +60,10 @@ function periodRange(period: Period, now: string): { start?: string; end?: strin
     case 'three_months':
       return { start: monthRange(now, -2).start, end: monthRange(now).end };
     case 'year':
-      return { start: `${now.slice(0, 4)}-01-01`, end: `${now.slice(0, 4)}-12-31` };
+      return {
+        start: `${now.slice(0, 4)}-01-01`,
+        end: `${now.slice(0, 4)}-12-31`,
+      };
     case 'all':
       return {};
   }
@@ -72,7 +89,9 @@ export default function TransactionsScreen() {
   const [showMore, setShowMore] = useState(false);
 
   // Vindo de "Ver lançamentos" numa conta: aplica o filtro da conta uma vez por navegação.
-  const [appliedParam, setAppliedParam] = useState<string | undefined>(undefined);
+  const [appliedParam, setAppliedParam] = useState<string | undefined>(
+    undefined,
+  );
   if (params.accountId && params.accountId !== appliedParam) {
     setAppliedParam(params.accountId);
     setAccountId(Number(params.accountId));
@@ -89,14 +108,17 @@ export default function TransactionsScreen() {
     categoryId: categoryId ?? undefined,
     limit: LIMIT,
   };
-  const { data: items } = useQuery((db) => listTransactions(db, filters), JSON.stringify(filters));
+  const { data: items } = useQuery(
+    (db) => listTransactions(db, filters),
+    JSON.stringify(filters),
+  );
   const { data: accounts } = useQuery((db) => listAccounts(db, now, true), now);
   const { data: categories } = useQuery((db) => listCategories(db), 'all');
 
   // Valores calculados
   // Só categorias principais, do tipo escolhido (filtrar a principal já inclui as subcategorias).
   const topCategories = (categories ?? []).filter(
-    (c) => c.parent_id === null && (kind === null || kind === c.kind)
+    (c) => c.parent_id === null && (kind === null || kind === c.kind),
   );
 
   // Totais do que está na lista (transferências não entram).
@@ -109,7 +131,8 @@ export default function TransactionsScreen() {
 
   // Quantos filtros de "Mais filtros" estão ativos, e se há algum filtro fora do padrão.
   const activeExtra = (accountId ? 1 : 0) + (categoryId ? 1 : 0);
-  const hasFilters = !!search || period !== 'month' || kind !== null || activeExtra > 0;
+  const hasFilters =
+    !!search || period !== 'month' || kind !== null || activeExtra > 0;
 
   // Ações
   function clearFilters() {
@@ -136,10 +159,16 @@ export default function TransactionsScreen() {
             icon={{ ios: 'plus', android: 'add', web: 'add' }}
             label="Novo lançamento"
             filled
-            onPress={() => router.push({ pathname: '/transaction', params: { kind: kind ?? 'expense' } })}
+            onPress={() =>
+              router.push({
+                pathname: '/transaction',
+                params: { kind: kind ?? 'expense' },
+              })
+            }
           />
         </>
-      }>
+      }
+    >
       {/* Busca */}
       <TextField
         value={search}
@@ -153,7 +182,12 @@ export default function TransactionsScreen() {
       {/* Período */}
       <ChipRow>
         {PERIODS.map((p) => (
-          <Chip key={p.value} label={p.label} selected={period === p.value} onPress={() => setPeriod(p.value)} />
+          <Chip
+            key={p.value}
+            label={p.label}
+            selected={period === p.value}
+            onPress={() => setPeriod(p.value)}
+          />
         ))}
       </ChipRow>
 
@@ -176,7 +210,9 @@ export default function TransactionsScreen() {
       <View style={styles.moreRow}>
         <Pressable onPress={() => setShowMore((v) => !v)} hitSlop={8}>
           <ThemedText type="small" style={{ color: theme.tint }}>
-            {showMore ? 'Menos filtros' : `Mais filtros${activeExtra ? ` (${activeExtra})` : ''}`}
+            {showMore
+              ? 'Menos filtros'
+              : `Mais filtros${activeExtra ? ` (${activeExtra})` : ''}`}
           </ThemedText>
         </Pressable>
         {hasFilters && (
@@ -193,7 +229,11 @@ export default function TransactionsScreen() {
         <>
           <Field label="Conta">
             <ChipRow>
-              <Chip label="Todas" selected={accountId === null} onPress={() => setAccountId(null)} />
+              <Chip
+                label="Todas"
+                selected={accountId === null}
+                onPress={() => setAccountId(null)}
+              />
               {(accounts ?? []).map((a) => (
                 <Chip
                   key={a.id}
@@ -209,7 +249,11 @@ export default function TransactionsScreen() {
           {kind !== 'transfer' && (
             <Field label="Categoria">
               <ChipRow>
-                <Chip label="Todas" selected={categoryId === null} onPress={() => setCategoryId(null)} />
+                <Chip
+                  label="Todas"
+                  selected={categoryId === null}
+                  onPress={() => setCategoryId(null)}
+                />
                 {topCategories.map((c) => (
                   <Chip
                     key={c.id}
@@ -228,10 +272,23 @@ export default function TransactionsScreen() {
 
       {/* Totais */}
       {items && items.length > 0 && (
-        <View style={[styles.totals, { backgroundColor: theme.backgroundElement }]}>
-          <Total label="Receitas" value={formatMoney(income)} color={theme.income} />
-          <Total label="Despesas" value={formatMoney(expense)} color={theme.expense} />
-          <Total label="Resultado" value={formatSignedMoney(income - expense)} />
+        <View
+          style={[styles.totals, { backgroundColor: theme.backgroundElement }]}
+        >
+          <Total
+            label="Receitas"
+            value={formatMoney(income)}
+            color={theme.income}
+          />
+          <Total
+            label="Despesas"
+            value={formatMoney(expense)}
+            color={theme.expense}
+          />
+          <Total
+            label="Resultado"
+            value={formatSignedMoney(income - expense)}
+          />
         </View>
       )}
 
@@ -239,15 +296,26 @@ export default function TransactionsScreen() {
       {items && items.length === 0 && (
         <EmptyState
           title={hasFilters ? 'Nada encontrado' : 'Nenhum lançamento neste mês'}
-          message={hasFilters ? 'Tente outro período ou limpe os filtros.' : 'Toque em + para registrar um.'}
+          message={
+            hasFilters
+              ? 'Tente outro período ou limpe os filtros.'
+              : 'Toque em + para registrar um.'
+          }
         />
       )}
 
-      {items && items.length > 0 && <TransactionList items={items} accountId={accountId ?? undefined} />}
+      {items && items.length > 0 && (
+        <TransactionList items={items} accountId={accountId ?? undefined} />
+      )}
 
       {items && items.length >= LIMIT && (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.limitNote}>
-          Mostrando os {LIMIT} lançamentos mais recentes. Use os filtros para ver os mais antigos.
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          style={styles.limitNote}
+        >
+          Mostrando os {LIMIT} lançamentos mais recentes. Use os filtros para
+          ver os mais antigos.
         </ThemedText>
       )}
     </Screen>
@@ -263,14 +331,23 @@ function ChipRow({ children }: { children: ReactNode }) {
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.chipRow}
-      style={styles.chipScroll}>
+      style={styles.chipScroll}
+    >
       {children}
     </ScrollView>
   );
 }
 
 /** Um dos três totais acima da lista. */
-function Total({ label, value, color }: { label: string; value: string; color?: string }) {
+function Total({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: string;
+  color?: string;
+}) {
   return (
     <View style={styles.totalItem}>
       <ThemedText type="small" themeColor="textSecondary">
@@ -280,7 +357,8 @@ function Total({ label, value, color }: { label: string; value: string; color?: 
         type="smallBold"
         style={[styles.tabular, color ? { color } : null]}
         numberOfLines={1}
-        adjustsFontSizeToFit>
+        adjustsFontSizeToFit
+      >
         {value}
       </ThemedText>
     </View>

@@ -3,7 +3,7 @@ import {
   isBusinessDay,
   nthBusinessDay,
   toBusinessDay,
-} from '../src/lib/holidays';
+} from '../../src/lib/holidays';
 
 describe('holidays', () => {
   describe('isBusinessDay', () => {

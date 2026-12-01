@@ -2,15 +2,30 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BudgetBar, budgetLevel, useBudgetColor } from '@/components/budget-bar';
-import { MonthSwitcher } from '@/components/month-switcher';
-import { Screen } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { TransactionList } from '@/components/transaction-list';
-import { Button, Card, EmptyState, IconButton, SectionTitle } from '@/components/ui';
-import { UpcomingCard } from '@/components/upcoming-card';
+import {
+  BudgetBar,
+  budgetLevel,
+  useBudgetColor,
+} from '@/components/finance/budget-bar';
+import { TransactionList } from '@/components/finance/transaction-list';
+import { UpcomingCard } from '@/components/finance/upcoming-card';
+import {
+  Button,
+  Card,
+  EmptyState,
+  IconButton,
+  SectionTitle,
+} from '@/components/ui/base';
+import { MonthSwitcher } from '@/components/ui/month-switcher';
+import { Screen } from '@/components/ui/screen';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
-import { budgetProgress, listAccounts, listTransactions, periodSummary } from '@/db/queries';
+import {
+  budgetProgress,
+  listAccounts,
+  listTransactions,
+  periodSummary,
+} from '@/db/queries';
 import type { BudgetProgress } from '@/db/types';
 import { useQuery } from '@/hooks/use-query';
 import { useTheme } from '@/hooks/use-theme';
@@ -41,19 +56,30 @@ export default function HomeScreen() {
   const { data: accounts } = useQuery((db) => listAccounts(db, now), now);
   const { data: summary } = useQuery(
     (db) => periodSummary(db, month.start, month.end),
-    `${month.start}:${month.end}`
+    `${month.start}:${month.end}`,
   );
-  const { data: budgets } = useQuery((db) => budgetProgress(db, monthId), `budget:${monthId}`);
-  const { data: committed } = useQuery((db) => committedByCategory(db, monthId), `committed:${monthId}`);
-  const { data: recent } = useQuery((db) => listTransactions(db, { end: now, limit: RECENT_LIMIT }), now);
+  const { data: budgets } = useQuery(
+    (db) => budgetProgress(db, monthId),
+    `budget:${monthId}`,
+  );
+  const { data: committed } = useQuery(
+    (db) => committedByCategory(db, monthId),
+    `committed:${monthId}`,
+  );
+  const { data: recent } = useQuery(
+    (db) => listTransactions(db, { end: now, limit: RECENT_LIMIT }),
+    now,
+  );
 
   // Valores calculados
   const total = accounts?.reduce((sum, a) => sum + a.balance, 0) ?? 0;
   const net = summary?.net ?? 0;
-  const netColor = net > 0 ? theme.income : net < 0 ? theme.expense : theme.text;
+  const netColor =
+    net > 0 ? theme.income : net < 0 ? theme.expense : theme.text;
 
   // Ações
-  const add = (kind: 'expense' | 'income') => router.push({ pathname: '/transaction', params: { kind } });
+  const add = (kind: 'expense' | 'income') =>
+    router.push({ pathname: '/transaction', params: { kind } });
 
   return (
     <Screen
@@ -65,13 +91,16 @@ export default function HomeScreen() {
           filled
           onPress={() => add('expense')}
         />
-      }>
+      }
+    >
       {/* Saldo em todas as contas */}
       <Card style={styles.balanceCard}>
         <ThemedText type="small" themeColor="textSecondary">
           Saldo em todas as contas
         </ThemedText>
-        <ThemedText style={[styles.balance, total < 0 && { color: theme.expense }]}>
+        <ThemedText
+          style={[styles.balance, total < 0 && { color: theme.expense }]}
+        >
           {formatMoney(total)}
         </ThemedText>
       </Card>
@@ -84,14 +113,24 @@ export default function HomeScreen() {
           onReset={() => setMonthOffset(0)}
         />
         <View style={styles.summaryRow}>
-          <SummaryItem label="Receitas" value={formatMoney(summary?.income ?? 0)} color={theme.income} />
-          <SummaryItem label="Despesas" value={formatMoney(summary?.expense ?? 0)} color={theme.expense} />
+          <SummaryItem
+            label="Receitas"
+            value={formatMoney(summary?.income ?? 0)}
+            color={theme.income}
+          />
+          <SummaryItem
+            label="Despesas"
+            value={formatMoney(summary?.expense ?? 0)}
+            color={theme.expense}
+          />
         </View>
         <View style={[styles.netRow, { borderTopColor: theme.border }]}>
           <ThemedText type="small" themeColor="textSecondary">
             Resultado do mês
           </ThemedText>
-          <ThemedText style={[styles.netValue, { color: netColor }]}>{formatSignedMoney(net)}</ThemedText>
+          <ThemedText style={[styles.netValue, { color: netColor }]}>
+            {formatSignedMoney(net)}
+          </ThemedText>
         </View>
       </Card>
 
@@ -103,21 +142,35 @@ export default function HomeScreen() {
 
       {/* Atalhos */}
       <View style={styles.quickActions}>
-        <Button title="− Despesa" variant="secondary" style={styles.quickButton} onPress={() => add('expense')} />
-        <Button title="+ Receita" variant="secondary" style={styles.quickButton} onPress={() => add('income')} />
+        <Button
+          title="− Despesa"
+          variant="secondary"
+          style={styles.quickButton}
+          onPress={() => add('expense')}
+        />
+        <Button
+          title="+ Receita"
+          variant="secondary"
+          style={styles.quickButton}
+          onPress={() => add('income')}
+        />
       </View>
 
       {/* Últimos lançamentos */}
       <SectionTitle
         right={
           recent && recent.length > 0 ? (
-            <Pressable onPress={() => router.navigate('/transactions')} hitSlop={8}>
+            <Pressable
+              onPress={() => router.navigate('/transactions')}
+              hitSlop={8}
+            >
               <ThemedText type="small" style={{ color: theme.tint }}>
                 Ver todos
               </ThemedText>
             </Pressable>
           ) : undefined
-        }>
+        }
+      >
         Últimos lançamentos
       </SectionTitle>
       {recent && recent.length === 0 && (
@@ -134,7 +187,15 @@ export default function HomeScreen() {
 // ─── Resumo do mês ─────────────────────────────────────────────────────────
 
 /** Uma coluna do resumo: bolinha colorida, rótulo e valor. */
-function SummaryItem({ label, value, color }: { label: string; value: string; color: string }) {
+function SummaryItem({
+  label,
+  value,
+  color,
+}: {
+  label: string;
+  value: string;
+  color: string;
+}) {
   return (
     <View style={styles.summaryItem}>
       <View style={styles.summaryLabel}>
@@ -143,7 +204,11 @@ function SummaryItem({ label, value, color }: { label: string; value: string; co
           {label}
         </ThemedText>
       </View>
-      <ThemedText style={styles.summaryValue} numberOfLines={1} adjustsFontSizeToFit>
+      <ThemedText
+        style={styles.summaryValue}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
         {value}
       </ThemedText>
     </View>
@@ -160,14 +225,23 @@ const ATTENTION_LIMIT = 3;
  * categorias que passaram de 80%. Tocar abre a aba Categorias. Some se não houver limites.
  * Só entram as categorias com limite, tanto no gasto quanto no previsto.
  */
-function BudgetSummary({ items, committed }: { items: BudgetProgress[]; committed?: Map<number, number> }) {
+function BudgetSummary({
+  items,
+  committed,
+}: {
+  items: BudgetProgress[];
+  committed?: Map<number, number>;
+}) {
   const withBudget = items.filter((p) => p.budget > 0);
   if (withBudget.length === 0) return null;
 
   // Totais
   const totalBudget = withBudget.reduce((sum, p) => sum + p.budget, 0);
   const totalSpent = withBudget.reduce((sum, p) => sum + p.spent, 0);
-  const totalCommitted = withBudget.reduce((sum, p) => sum + (committed?.get(p.category_id) ?? 0), 0);
+  const totalCommitted = withBudget.reduce(
+    (sum, p) => sum + (committed?.get(p.category_id) ?? 0),
+    0,
+  );
 
   // Em alerta: as mais críticas primeiro (maior proporção gasto/limite).
   const attention = withBudget
@@ -180,18 +254,27 @@ function BudgetSummary({ items, committed }: { items: BudgetProgress[]; committe
       accessibilityRole="button"
       accessibilityLabel={`Orçamento: ${formatMoney(totalSpent)} de ${formatMoney(totalBudget)}`}
       onPress={() => router.navigate('/categories')}
-      style={({ pressed }) => pressed && { opacity: 0.7 }}>
+      style={({ pressed }) => pressed && { opacity: 0.7 }}
+    >
       <Card style={styles.budgetCard}>
         {/* Título e "gasto de limite" */}
         <View style={styles.budgetHeader}>
           <ThemedText type="smallBold">Orçamento</ThemedText>
-          <ThemedText type="small" themeColor="textSecondary" style={styles.tabular}>
+          <ThemedText
+            type="small"
+            themeColor="textSecondary"
+            style={styles.tabular}
+          >
             {formatMoney(totalSpent)} de {formatMoney(totalBudget)}
           </ThemedText>
         </View>
 
         {/* Barra com gasto e previsto */}
-        <BudgetBar spent={totalSpent} budget={totalBudget} committed={totalCommitted} />
+        <BudgetBar
+          spent={totalSpent}
+          budget={totalBudget}
+          committed={totalCommitted}
+        />
         {totalCommitted > 0 && (
           <ThemedText type="small" themeColor="textSecondary">
             + {formatMoney(totalCommitted)} previsto em recorrentes

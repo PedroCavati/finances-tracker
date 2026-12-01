@@ -1,13 +1,13 @@
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Chip } from '@/components/ui';
-import { DateTimePicker } from '@expo/ui/community/datetime-picker';
+import { Chip } from '@/components/ui/base';
 import { iconFor, SWATCHES } from '@/constants/icons';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { addDays, parseISODate, toISODate, today } from '@/lib/dates';
+import { addDays, parseISODate, today, toISODate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
+import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 
 // ─── Valor ────────────────────────────────────────────────────────────────────
 
@@ -34,7 +34,9 @@ export function AmountInput({
 
   return (
     <View>
-      <Text style={[styles.amount, { color: color ?? theme.text }]}>{formatMoney(value)}</Text>
+      <Text style={[styles.amount, { color: color ?? theme.text }]}>
+        {formatMoney(value)}
+      </Text>
       {/* Invisível e sempre vazio: só abre o teclado e recebe as teclas. */}
       <TextInput
         accessibilityLabel={`Valor, ${formatMoney(value)}`}
@@ -65,7 +67,13 @@ export function AmountInput({
 // ─── Cor e ícone ──────────────────────────────────────────────────────────────
 
 /** Grade com as cores de `SWATCHES` para categorias e contas. */
-export function SwatchPicker({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+export function SwatchPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (color: string) => void;
+}) {
   const theme = useTheme();
   return (
     <View style={styles.wrap}>
@@ -78,7 +86,10 @@ export function SwatchPicker({ value, onChange }: { value: string; onChange: (co
           onPress={() => onChange(color)}
           style={[
             styles.swatch,
-            { backgroundColor: color, borderColor: value === color ? theme.text : 'transparent' },
+            {
+              backgroundColor: color,
+              borderColor: value === color ? theme.text : 'transparent',
+            },
           ]}
         />
       ))}
@@ -112,10 +123,19 @@ export function IconPicker({
             onPress={() => onChange(icon)}
             style={[
               styles.iconCell,
-              { backgroundColor: selected ? `${color}33` : theme.backgroundElement },
+              {
+                backgroundColor: selected
+                  ? `${color}33`
+                  : theme.backgroundElement,
+              },
               selected && { borderColor: color },
-            ]}>
-            <SymbolView name={iconFor(icon)} size={20} tintColor={selected ? color : theme.textSecondary} />
+            ]}
+          >
+            <SymbolView
+              name={iconFor(icon)}
+              size={20}
+              tintColor={selected ? color : theme.textSecondary}
+            />
           </Pressable>
         );
       })}
@@ -129,7 +149,13 @@ export function IconPicker({
  * Campo de data: o seletor compacto nativo (uma pílula com a data; tocar abre o calendário)
  * e os atalhos Hoje e Ontem. Sem limite de datas: serve para o passado e para o futuro.
  */
-export function DateField({ value, onChange }: { value: string; onChange: (iso: string) => void }) {
+export function DateField({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (iso: string) => void;
+}) {
   const theme = useTheme();
   const now = today();
   const yesterday = addDays(now, -1);
@@ -138,14 +164,22 @@ export function DateField({ value, onChange }: { value: string; onChange: (iso: 
       <DateTimePicker
         value={parseISODate(value)}
         onValueChange={(_, date) => onChange(toISODate(date))}
-        display='compact'
-        locale='pt_BR'
+        display="compact"
+        locale="pt_BR"
         accentColor={theme.tint}
-        presentation='inline'
+        presentation="inline"
       />
       <View style={styles.dateShortcuts}>
-        <Chip label='Hoje' selected={value === now} onPress={() => onChange(now)} />
-        <Chip label="Ontem" selected={value === yesterday} onPress={() => onChange(yesterday)} />
+        <Chip
+          label="Hoje"
+          selected={value === now}
+          onPress={() => onChange(now)}
+        />
+        <Chip
+          label="Ontem"
+          selected={value === yesterday}
+          onPress={() => onChange(yesterday)}
+        />
       </View>
     </View>
   );

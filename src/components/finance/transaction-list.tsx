@@ -1,9 +1,9 @@
 import { Fragment } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { TransactionRow } from '@/components/transaction-row';
-import { Card } from '@/components/ui';
+import { TransactionRow } from '@/components/finance/transaction-row';
+import { Card } from '@/components/ui/base';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import type { TransactionRow as Row } from '@/db/types';
 import { useTheme } from '@/hooks/use-theme';
@@ -11,7 +11,13 @@ import { formatDayLabel } from '@/lib/dates';
 import { formatSignedMoney } from '@/lib/money';
 
 /** Lista de lançamentos agrupada por dia, com o total do dia (sem transferências). */
-export function TransactionList({ items, accountId }: { items: Row[]; accountId?: number }) {
+export function TransactionList({
+  items,
+  accountId,
+}: {
+  items: Row[];
+  accountId?: number;
+}) {
   const theme = useTheme();
   // Agrupa por dia. A lista chega ordenada por data, então basta comparar com o último grupo.
   const groups: { date: string; items: Row[]; net: number }[] = [];
@@ -35,7 +41,11 @@ export function TransactionList({ items, accountId }: { items: Row[]; accountId?
               {formatDayLabel(group.date)}
             </ThemedText>
             {group.net !== 0 && (
-              <ThemedText type="small" themeColor="textSecondary" style={styles.tabular}>
+              <ThemedText
+                type="small"
+                themeColor="textSecondary"
+                style={styles.tabular}
+              >
                 {formatSignedMoney(group.net)}
               </ThemedText>
             )}
@@ -43,7 +53,14 @@ export function TransactionList({ items, accountId }: { items: Row[]; accountId?
           <Card style={styles.card}>
             {group.items.map((item, index) => (
               <Fragment key={item.id}>
-                {index > 0 && <View style={[styles.separator, { backgroundColor: theme.border }]} />}
+                {index > 0 && (
+                  <View
+                    style={[
+                      styles.separator,
+                      { backgroundColor: theme.border },
+                    ]}
+                  />
+                )}
                 <TransactionRow item={item} accountId={accountId} />
               </Fragment>
             ))}

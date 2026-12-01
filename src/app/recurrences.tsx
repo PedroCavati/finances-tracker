@@ -2,8 +2,15 @@ import { router, Stack } from 'expo-router';
 import { Fragment } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
-import { Badge, Button, Card, EmptyState, HeaderButton, SectionTitle } from '@/components/ui';
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  HeaderButton,
+  SectionTitle,
+} from '@/components/ui/base';
+import { ThemedText } from '@/components/ui/themed-text';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { listRecurrences } from '@/db/queries';
 import type { RecurrenceRow } from '@/db/types';
@@ -20,15 +27,18 @@ export default function RecurrencesScreen() {
   const theme = useTheme();
 
   // Dados do banco
-  const { data: recurrences } = useQuery((db) => listRecurrences(db), 'recurrences');
-
+  const { data: recurrences } = useQuery(
+    (db) => listRecurrences(db),
+    'recurrences',
+  );
 
   // Valores calculados
   const active = recurrences?.filter((r) => !r.paused) ?? [];
   const paused = recurrences?.filter((r) => r.paused) ?? [];
 
   // Ações. "Nova" abre o formulário com "Repetir: mensal" já marcado.
-  const create = () => router.push({ pathname: '/transaction', params: { repeat: 'monthly' } });
+  const create = () =>
+    router.push({ pathname: '/transaction', params: { repeat: 'monthly' } });
 
   return (
     <>
@@ -36,13 +46,16 @@ export default function RecurrencesScreen() {
       <Stack.Screen
         options={{
           title: 'Recorrentes',
-          headerRight: () => <HeaderButton title="Nova" bold onPress={create} />,
+          headerRight: () => (
+            <HeaderButton title="Nova" bold onPress={create} />
+          ),
         }}
       />
       <ScrollView
         style={{ flex: 1, backgroundColor: theme.background }}
         contentContainerStyle={styles.content}
-        contentInsetAdjustmentBehavior="automatic">
+        contentInsetAdjustmentBehavior="automatic"
+      >
         <View style={styles.inner}>
           {/* Ativas */}
           {recurrences && recurrences.length === 0 && (
@@ -77,7 +90,11 @@ function RecurrenceGroup({ items }: { items: RecurrenceRow[] }) {
     <Card style={styles.list}>
       {items.map((rec, index) => (
         <Fragment key={rec.id}>
-          {index > 0 && <View style={[styles.separator, { backgroundColor: theme.border }]} />}
+          {index > 0 && (
+            <View
+              style={[styles.separator, { backgroundColor: theme.border }]}
+            />
+          )}
           <RecurrenceItem rec={rec} />
         </Fragment>
       ))}
@@ -93,16 +110,32 @@ function RecurrenceItem({ rec }: { rec: RecurrenceRow }) {
   const theme = useTheme();
   const isTransfer = rec.kind === 'transfer';
   const title =
-    rec.description || (isTransfer ? 'Transferência' : (rec.category_name ?? 'Sem categoria'));
-  const color = isTransfer ? theme.transfer : rec.kind === 'income' ? theme.income : theme.text;
+    rec.description ||
+    (isTransfer ? 'Transferência' : (rec.category_name ?? 'Sem categoria'));
+  const color = isTransfer
+    ? theme.transfer
+    : rec.kind === 'income'
+      ? theme.income
+      : theme.text;
   const sign = isTransfer ? '' : rec.kind === 'income' ? '+' : '−';
-  const account = isTransfer ? `${rec.account_name} → ${rec.to_account_name}` : rec.account_name;
+  const account = isTransfer
+    ? `${rec.account_name} → ${rec.to_account_name}`
+    : rec.account_name;
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/transaction', params: { recurrenceId: String(rec.id) } })}
-      style={({ pressed }) => [styles.row, (pressed || rec.paused === 1) && { opacity: 0.6 }]}>
+      onPress={() =>
+        router.push({
+          pathname: '/transaction',
+          params: { recurrenceId: String(rec.id) },
+        })
+      }
+      style={({ pressed }) => [
+        styles.row,
+        (pressed || rec.paused === 1) && { opacity: 0.6 },
+      ]}
+    >
       <Badge
         icon={isTransfer ? 'bank' : rec.category_icon}
         color={isTransfer ? theme.transfer : rec.category_color}

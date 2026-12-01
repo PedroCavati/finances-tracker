@@ -4,7 +4,7 @@ import {
   formatMoney,
   formatSignedMoney,
   parseMoneyInput,
-} from '../src/lib/money';
+} from '../../src/lib/money';
 
 describe('money', () => {
   describe('formatMoney', () => {

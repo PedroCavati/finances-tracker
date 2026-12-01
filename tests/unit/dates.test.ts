@@ -10,7 +10,7 @@ import {
   monthRange,
   parseISODate,
   toISODate,
-} from '../src/lib/dates';
+} from '../../src/lib/dates';
 
 describe('dates', () => {
   describe('conversão local sem deslocamento UTC', () => {

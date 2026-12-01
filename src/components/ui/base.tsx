@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/ui/themed-text';
 import { iconFor } from '@/constants/icons';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -19,20 +19,38 @@ import { useTheme } from '@/hooks/use-theme';
 // ─── Cartão e título de seção ─────────────────────────────────────────────────
 
 /** Fundo arredondado que agrupa conteúdo. */
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Card({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
   const theme = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: theme.backgroundElement }, style]}>
+    <View
+      style={[styles.card, { backgroundColor: theme.backgroundElement }, style]}
+    >
       {children}
     </View>
   );
 }
 
 /** Título de seção em caixa alta, com um elemento opcional à direita (ex.: "Ver todos"). */
-export function SectionTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
+export function SectionTitle({
+  children,
+  right,
+}: {
+  children: ReactNode;
+  right?: ReactNode;
+}) {
   return (
     <View style={styles.sectionTitle}>
-      <ThemedText type="smallBold" themeColor="textSecondary" style={styles.sectionTitleText}>
+      <ThemedText
+        type="smallBold"
+        themeColor="textSecondary"
+        style={styles.sectionTitleText}
+      >
         {children}
       </ThemedText>
       {right}
@@ -50,12 +68,26 @@ type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
 };
 
 /** Botão de largura livre: principal (`primary`), secundário ou de ação destrutiva (`danger`). */
-export function Button({ title, variant = 'primary', disabled, style, ...rest }: ButtonProps) {
+export function Button({
+  title,
+  variant = 'primary',
+  disabled,
+  style,
+  ...rest
+}: ButtonProps) {
   const theme = useTheme();
   const background =
-    variant === 'primary' ? theme.tint : variant === 'danger' ? 'transparent' : theme.backgroundElement;
+    variant === 'primary'
+      ? theme.tint
+      : variant === 'danger'
+        ? 'transparent'
+        : theme.backgroundElement;
   const color =
-    variant === 'primary' ? theme.onTint : variant === 'danger' ? theme.expense : theme.text;
+    variant === 'primary'
+      ? theme.onTint
+      : variant === 'danger'
+        ? theme.expense
+        : theme.text;
 
   return (
     <Pressable
@@ -63,10 +95,14 @@ export function Button({ title, variant = 'primary', disabled, style, ...rest }:
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: background, opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
+        {
+          backgroundColor: background,
+          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+        },
         style,
       ]}
-      {...rest}>
+      {...rest}
+    >
       <ThemedText style={[styles.buttonText, { color }]}>{title}</ThemedText>
     </Pressable>
   );
@@ -93,19 +129,43 @@ export function IconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.iconButton,
-        { backgroundColor: filled ? theme.tint : theme.backgroundElement, opacity: pressed ? 0.7 : 1 },
-      ]}>
-      <SymbolView name={icon} size={20} weight="semibold" tintColor={filled ? theme.onTint : theme.text} />
+        {
+          backgroundColor: filled ? theme.tint : theme.backgroundElement,
+          opacity: pressed ? 0.7 : 1,
+        },
+      ]}
+    >
+      <SymbolView
+        name={icon}
+        size={20}
+        weight="semibold"
+        tintColor={filled ? theme.onTint : theme.text}
+      />
     </Pressable>
   );
 }
 
 /** Botão de texto para o cabeçalho dos modais (Cancelar / Salvar). */
-export function HeaderButton({ title, onPress, bold }: { title: string; onPress: () => void; bold?: boolean }) {
+export function HeaderButton({
+  title,
+  onPress,
+  bold,
+}: {
+  title: string;
+  onPress: () => void;
+  bold?: boolean;
+}) {
   const theme = useTheme();
   return (
-    <Pressable accessibilityRole="button" hitSlop={8} onPress={onPress} style={styles.headerButton}>
-      <ThemedText style={{ color: theme.tint, fontWeight: bold ? 600 : 400 }}>{title}</ThemedText>
+    <Pressable
+      accessibilityRole="button"
+      hitSlop={8}
+      onPress={onPress}
+      style={styles.headerButton}
+    >
+      <ThemedText style={{ color: theme.tint, fontWeight: bold ? 600 : 400 }}>
+        {title}
+      </ThemedText>
     </Pressable>
   );
 }
@@ -139,7 +199,8 @@ export function Chip({
           backgroundColor: selected ? activeColor : theme.backgroundElement,
           opacity: pressed ? 0.75 : 1,
         },
-      ]}>
+      ]}
+    >
       {icon && (
         <SymbolView
           name={iconFor(icon)}
@@ -149,7 +210,10 @@ export function Chip({
       )}
       <ThemedText
         type="small"
-        style={{ color: selected ? (color ? '#ffffff' : theme.onTint) : theme.text }}>
+        style={{
+          color: selected ? (color ? '#ffffff' : theme.onTint) : theme.text,
+        }}
+      >
         {label}
       </ThemedText>
     </Pressable>
@@ -168,7 +232,9 @@ export function Segmented<T extends string>({
 }) {
   const theme = useTheme();
   return (
-    <View style={[styles.segmented, { backgroundColor: theme.backgroundElement }]}>
+    <View
+      style={[styles.segmented, { backgroundColor: theme.backgroundElement }]}
+    >
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -177,10 +243,19 @@ export function Segmented<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => onChange(option.value)}
-            style={[styles.segment, selected && { backgroundColor: theme.background }]}>
+            style={[
+              styles.segment,
+              selected && { backgroundColor: theme.background },
+            ]}
+          >
             <ThemedText
               type="smallBold"
-              style={{ color: selected ? (option.color ?? theme.text) : theme.textSecondary }}>
+              style={{
+                color: selected
+                  ? (option.color ?? theme.text)
+                  : theme.textSecondary,
+              }}
+            >
               {option.label}
             </ThemedText>
           </Pressable>
@@ -193,7 +268,13 @@ export function Segmented<T extends string>({
 // ─── Campos ────────────────────────────────────────────────────────────────
 
 /** Rótulo acima de um campo de formulário. */
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.field}>
       <ThemedText type="smallBold" themeColor="textSecondary">
@@ -223,15 +304,29 @@ export function TextField(props: TextInputProps) {
 // ─── Ícone de categoria/conta ──────────────────────────────────────────────
 
 /** Ícone num círculo com fundo translúcido da cor da categoria ou conta. */
-export function Badge({ icon, color, size = 40 }: { icon: string | null; color: string | null; size?: number }) {
+export function Badge({
+  icon,
+  color,
+  size = 40,
+}: {
+  icon: string | null;
+  color: string | null;
+  size?: number;
+}) {
   const theme = useTheme();
   const tint = color ?? theme.textSecondary;
   return (
     <View
       style={[
         styles.badge,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: `${tint}26` },
-      ]}>
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: `${tint}26`,
+        },
+      ]}
+    >
       <SymbolView name={iconFor(icon)} size={size * 0.5} tintColor={tint} />
     </View>
   );
@@ -240,12 +335,24 @@ export function Badge({ icon, color, size = 40 }: { icon: string | null; color: 
 // ─── Estado vazio ──────────────────────────────────────────────────────────
 
 /** Mensagem para listas vazias, com uma ação opcional. */
-export function EmptyState({ title, message, action }: { title: string; message?: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  message,
+  action,
+}: {
+  title: string;
+  message?: string;
+  action?: ReactNode;
+}) {
   return (
     <View style={styles.empty}>
       <ThemedText type="smallBold">{title}</ThemedText>
       {message && (
-        <ThemedText type="small" themeColor="textSecondary" style={styles.emptyMessage}>
+        <ThemedText
+          type="small"
+          themeColor="textSecondary"
+          style={styles.emptyMessage}
+        >
           {message}
         </ThemedText>
       )}

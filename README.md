@@ -1,46 +1,24 @@
-# IPC
+# Finances Tracker
 
-App pessoal de finanças para celular, feito com Expo (React Native) e SQLite local.
-Os dados ficam só no aparelho.
+Aplicativo pessoal de controle financeiro para celular, desenvolvido com **Expo (React Native)**, **TypeScript** e **SQLite local**. Todos os dados residem exclusivamente no dispositivo, sem backend ou sincronização em nuvem.
+
+## Funcionalidades
+
+- **Contas e Cartões de Crédito:** gerenciamento de contas correntes, poupança, dinheiro, investimentos e cartões de crédito com cálculo automático de fechamento, vencimento em dias úteis, limite disponível e abatimento FIFO de faturas.
+- **Lançamentos e Parcelamentos:** registro de despesas, receitas e transferências entre contas, incluindo compras parceladas com ajuste manual de parcelas individuais.
+- **Recorrências:** lançamentos semanais, mensais ou anuais com suporte a dias úteis (dia útil anterior, seguinte ou N-ésimo dia útil do mês), lançamento automático ou sob confirmação.
+- **Orçamentos e Alertas:** definição de limites mensais por categoria (com suporte a subcategorias), acompanhamento de gastos previstos e notificações locais ao atingir 80% e 100% do limite.
+- **Lembretes Locais:** notificações agendadas localmente para recorrências e vencimento de faturas.
 
 ## Pré-requisitos (macOS)
 
 - **Node.js** (LTS) e **Watchman** (`brew install watchman`)
 - **iOS:** Xcode instalado com iOS Simulator e CocoaPods
-- **Android (quando aplicável):** Android Studio com SDK e emulador configurados
+- **Android:** Android Studio com SDK e emulador configurados
 
-## Rodar
+## Como rodar
 
 ```bash
 npm install
 npx expo run:ios
 ```
-
-Depois de mudar ícone, splash, nome ou plugins no `app.json`, regenere a pasta nativa:
-
-```bash
-npx expo prebuild --clean --platform ios
-```
-
-## Verificações
-
-```bash
-npx tsc --noEmit
-npx expo lint
-npx expo-doctor
-```
-
-## Banco de dados local
-
-- Os dados são salvos localmente em `finances.db` (`expo-sqlite`).
-- O schema evolui por migrações incrementais em `src/db/migrations.ts` controladas via `PRAGMA user_version` — **nunca edite uma migração já publicada**; adicione uma nova ao final da lista.
-- Valores monetários são armazenados como inteiros em **centavos** e datas como texto **`YYYY-MM-DD`** no fuso local (detalhes em [docs/adr/001-sqlite-centavos-e-datas-locais.md](docs/adr/001-sqlite-centavos-e-datas-locais.md)).
-
-## Estrutura
-
-- `src/app/`: telas (Expo Router). `(tabs)/` são as abas; os outros arquivos são modais e telas da pilha.
-- `src/components/`: componentes de interface.
-- `src/db/`: migrações, tipos e consultas do banco.
-- `src/lib/`: regras do app (datas, dinheiro, recorrências, cartão, lembretes).
-- `docs/adr/`: registros de decisões arquiteturais (ADRs).
-- `assets/app.icon`: ícone do iOS (Icon Composer). `assets/images/splash.png`: tela de abertura.

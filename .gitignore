@@ -70,6 +70,7 @@ coverage/
 CLAUDE.local.md
 .claude/settings.local.json
 .claude/memory/
+.claude/skills/
 
 # Other AI tools & local context packs
 .gemini/

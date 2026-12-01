@@ -14,7 +14,7 @@ import {
   usedLimit,
   type BillingCard,
   type CardMovement,
-} from '../src/lib/credit-card';
+} from '../../src/lib/credit-card';
 
 describe('credit-card', () => {
   describe('datas de fechamento, vencimento e corte', () => {

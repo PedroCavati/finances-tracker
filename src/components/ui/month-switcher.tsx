@@ -1,7 +1,7 @@
 import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { formatMonth } from '@/lib/dates';
@@ -30,19 +30,34 @@ export function MonthSwitcher({
 }
 
 /** Seta de mês anterior ou próximo. */
-function Arrow({ direction, onPress }: { direction: 'left' | 'right'; onPress: () => void }) {
+function Arrow({
+  direction,
+  onPress,
+}: {
+  direction: 'left' | 'right';
+  onPress: () => void;
+}) {
   const theme = useTheme();
   const name =
     direction === 'left'
-      ? ({ ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' } as const)
-      : ({ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' } as const);
+      ? ({
+          ios: 'chevron.left',
+          android: 'chevron_left',
+          web: 'chevron_left',
+        } as const)
+      : ({
+          ios: 'chevron.right',
+          android: 'chevron_right',
+          web: 'chevron_right',
+        } as const);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={direction === 'left' ? 'Mês anterior' : 'Próximo mês'}
       hitSlop={12}
       onPress={onPress}
-      style={styles.arrow}>
+      style={styles.arrow}
+    >
       <SymbolView name={name} size={16} tintColor={theme.textSecondary} />
     </Pressable>
   );

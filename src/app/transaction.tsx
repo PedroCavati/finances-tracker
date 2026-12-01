@@ -3,11 +3,19 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
-import { InstallmentList } from '@/components/installment-list';
-import { AmountInput, DateField } from '@/components/pickers';
-import { FormScroll } from '@/components/screen';
-import { ThemedText } from '@/components/themed-text';
-import { Button, Chip, EmptyState, Field, HeaderButton, Segmented, TextField } from '@/components/ui';
+import { InstallmentList } from '@/components/finance/installment-list';
+import {
+  Button,
+  Chip,
+  EmptyState,
+  Field,
+  HeaderButton,
+  Segmented,
+  TextField,
+} from '@/components/ui/base';
+import { AmountInput, DateField } from '@/components/ui/pickers';
+import { FormScroll } from '@/components/ui/screen';
+import { ThemedText } from '@/components/ui/themed-text';
 import { Spacing } from '@/constants/theme';
 import {
   deleteInstallmentsFrom,
@@ -22,7 +30,6 @@ import {
   saveTransaction,
   updateInstallmentsFrom,
 } from '@/db/queries';
-import { ensureNotificationPermission } from '@/lib/notifications';
 import {
   BUSINESS_DAY_LABELS,
   FREQUENCY_LABELS,
@@ -37,6 +44,7 @@ import { checkBudgetAlert } from '@/lib/budget-alerts';
 import { distributeInstallments, installmentDates } from '@/lib/credit-card';
 import { addMonthsClamped, formatShortDate, today } from '@/lib/dates';
 import { nthBusinessDay } from '@/lib/holidays';
+import { ensureNotificationPermission } from '@/lib/notifications';
 import {
   actualDate,
   confirmOccurrence,
@@ -85,20 +93,30 @@ export default function TransactionForm() {
     description?: string;
   }>();
   const id = params.id ? Number(params.id) : undefined;
-  const recurrenceId = params.recurrenceId ? Number(params.recurrenceId) : undefined;
-  const mode: Mode = id ? 'edit' : recurrenceId ? (params.nominal ? 'confirm' : 'editRecurrence') : 'create';
+  const recurrenceId = params.recurrenceId
+    ? Number(params.recurrenceId)
+    : undefined;
+  const mode: Mode = id
+    ? 'edit'
+    : recurrenceId
+      ? params.nominal
+        ? 'confirm'
+        : 'editRecurrence'
+      : 'create';
 
   // Campos do lançamento. `loaded` fica falso até os dados de edição chegarem do banco.
   const [loaded, setLoaded] = useState(mode === 'create');
   const [kind, setKind] = useState<TransactionKind>(params.kind ?? 'expense');
-  const [amount, setAmount] = useState(params.amount ? Number(params.amount) : 0);
+  const [amount, setAmount] = useState(
+    params.amount ? Number(params.amount) : 0,
+  );
   const [amountFocused, setAmountFocused] = useState(false);
   const [description, setDescription] = useState(params.description ?? '');
   const [notes, setNotes] = useState('');
   const [date, setDate] = useState(today());
   const [accountId, setAccountId] = useState<number | null>(null);
   const [toAccountId, setToAccountId] = useState<number | null>(
-    params.toAccountId ? Number(params.toAccountId) : null
+    params.toAccountId ? Number(params.toAccountId) : null,
   );
   const [categoryId, setCategoryId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
@@ -115,7 +133,11 @@ export default function TransactionForm() {
   const [installments, setInstallments] = useState(1);
   const [fixedParcels, setFixedParcels] = useState<(number | null)[]>([]);
   // Ao editar uma parcela já salva: de qual compra ela é e qual o número dela.
-  const [parcel, setParcel] = useState<{ group: number; number: number; count: number } | null>(null);
+  const [parcel, setParcel] = useState<{
+    group: number;
+    number: number;
+    count: number;
+  } | null>(null);
 
   // Dados do banco
   const now = today();
@@ -135,8 +157,16 @@ export default function TransactionForm() {
           setAccountId(t.account_id);
           setToAccountId(t.to_account_id);
           setCategoryId(t.category_id);
-          if (t.installment_group && t.installment_number && t.installment_count) {
-            setParcel({ group: t.installment_group, number: t.installment_number, count: t.installment_count });
+          if (
+            t.installment_group &&
+            t.installment_number &&
+            t.installment_count
+          ) {
+            setParcel({
+              group: t.installment_group,
+              number: t.installment_number,
+              count: t.installment_count,
+            });
           }
         }
         setLoaded(true);
@@ -158,7 +188,9 @@ export default function TransactionForm() {
           setBusinessDays(rec.business_days);
           setBusinessDayN(rec.business_day_n);
           // Confirmar: a data da ocorrência. Editar: a próxima data da regra.
-          setDate(params.nominal ? actualDate(rec, params.nominal) : rec.next_date);
+          setDate(
+            params.nominal ? actualDate(rec, params.nominal) : rec.next_date,
+          );
         }
         setLoaded(true);
       });
@@ -169,48 +201,64 @@ export default function TransactionForm() {
 
   // Contas arquivadas só aparecem se já estiverem neste lançamento.
   const visibleAccounts = (accounts ?? []).filter(
-    (a) => !a.archived || a.id === accountId || a.id === toAccountId
+    (a) => !a.archived || a.id === accountId || a.id === toAccountId,
   );
 
   // Conta padrão num lançamento novo: a primeira conta ativa.
   // Numa transferência já com destino (ex.: pagar fatura), a primeira ativa que não seja o destino.
-  const firstActive = accounts?.find((a) => !a.archived && a.id !== toAccountId)?.id ?? null;
-  const effectiveAccountId = accountId ?? (mode === 'create' ? firstActive : null);
+  const firstActive =
+    accounts?.find((a) => !a.archived && a.id !== toAccountId)?.id ?? null;
+  const effectiveAccountId =
+    accountId ?? (mode === 'create' ? firstActive : null);
 
   // Categorias do tipo atual. Escolher uma subcategoria mantém a principal destacada.
   const kindCategories = (categories ?? []).filter((c) => c.kind === kind);
   const parents = kindCategories.filter((c) => c.parent_id === null);
   const selected = kindCategories.find((c) => c.id === categoryId);
-  const selectedParentId = selected ? (selected.parent_id ?? selected.id) : null;
-  const subcategories = kindCategories.filter((c) => c.parent_id !== null && c.parent_id === selectedParentId);
+  const selectedParentId = selected
+    ? (selected.parent_id ?? selected.id)
+    : null;
+  const subcategories = kindCategories.filter(
+    (c) => c.parent_id !== null && c.parent_id === selectedParentId,
+  );
   const selectedParent = parents.find((c) => c.id === selectedParentId);
 
   // Validação: valor, conta, e numa transferência uma conta de destino diferente da de origem.
   const isTransfer = kind === 'transfer';
-  const validTransfer = !isTransfer || (toAccountId !== null && toAccountId !== effectiveAccountId);
+  const validTransfer =
+    !isTransfer || (toAccountId !== null && toAccountId !== effectiveAccountId);
 
   // Parcelas: só ao criar uma despesa sem repetição. Com mais de uma, a repetição some.
-  const showInstallments = mode === 'create' && kind === 'expense' && repeat === null;
+  const showInstallments =
+    mode === 'create' && kind === 'expense' && repeat === null;
   const parcelCount = showInstallments ? installments : 1;
-  const parcelDates = parcelCount > 1 ? installmentDates(date, parcelCount) : [];
+  const parcelDates =
+    parcelCount > 1 ? installmentDates(date, parcelCount) : [];
   const parcelFixed = parcelDates.map((_, i) => fixedParcels[i] ?? null);
-  const parcelSplit = parcelCount > 1 ? distributeInstallments(amount, parcelFixed) : null;
+  const parcelSplit =
+    parcelCount > 1 ? distributeInstallments(amount, parcelFixed) : null;
 
-  const canSave = amount > 0 && effectiveAccountId !== null && validTransfer && (!parcelSplit || parcelSplit.ok) && !saving;
+  const canSave =
+    amount > 0 &&
+    effectiveAccountId !== null &&
+    validTransfer &&
+    (!parcelSplit || parcelSplit.ok) &&
+    !saving;
 
   // Repetição: só aparece ao criar (sem parcelas) ou editar uma recorrência (não ao editar um lançamento único).
-  const showRepeat = (mode === 'create' && parcelCount === 1) || mode === 'editRecurrence';
+  const showRepeat =
+    (mode === 'create' && parcelCount === 1) || mode === 'editRecurrence';
   const isRecurring = showRepeat && repeat !== null;
   const usesBusinessDayN = repeat === 'monthly' && businessDayN !== null;
 
   // Regra que vai ser salva, com a primeira data nominal já normalizada.
   const schedule = isRecurring
     ? {
-      frequency: repeat,
-      business_days: usesBusinessDayN ? ('none' as const) : businessDays,
-      business_day_n: usesBusinessDayN ? businessDayN : null,
-      anchor_date: firstNominal(date, usesBusinessDayN ? businessDayN : null),
-    }
+        frequency: repeat,
+        business_days: usesBusinessDayN ? ('none' as const) : businessDays,
+        business_day_n: usesBusinessDayN ? businessDayN : null,
+        anchor_date: firstNominal(date, usesBusinessDayN ? businessDayN : null),
+      }
     : null;
 
   // ── Ações ──
@@ -244,7 +292,7 @@ export default function TransactionForm() {
         { text: 'Cancelar', style: 'cancel' },
         { text: 'Só esta parcela', onPress: () => persist('one') },
         { text: 'Esta e as próximas', onPress: () => persist('following') },
-      ]
+      ],
     );
   }
 
@@ -277,7 +325,9 @@ export default function TransactionForm() {
           recurrence.business_days === schedule.business_days &&
           recurrence.business_day_n === schedule.business_day_n &&
           recurrence.next_date === date;
-        const anchor = sameSchedule ? recurrence.anchor_date : schedule.anchor_date;
+        const anchor = sameSchedule
+          ? recurrence.anchor_date
+          : schedule.anchor_date;
 
         // O lembrete precisa de permissão. Pede antes de salvar: o reagendamento roda logo depois de gravar e precisa encontrar a permissão já dada.
         if (notify) await ensureNotificationPermission();
@@ -293,7 +343,7 @@ export default function TransactionForm() {
             paused: recurrence?.paused ?? 0,
             notify: notify ? 1 : 0,
           },
-          recurrenceId
+          recurrenceId,
         );
         // Gera na hora o que já venceu (ex.: uma recorrência criada com a data de hoje).
         await runDueRecurrences(db);
@@ -301,18 +351,26 @@ export default function TransactionForm() {
         await saveInstallments(
           db,
           transaction,
-          parcelSplit.amounts.map((value, i) => ({ amount: value, date: parcelDates[i] }))
+          parcelSplit.amounts.map((value, i) => ({
+            amount: value,
+            date: parcelDates[i],
+          })),
         );
       } else {
         await saveTransaction(db, transaction, id);
         if (parcel && scope === 'following') {
-          await updateInstallmentsFrom(db, parcel.group, parcel.number, transaction);
+          await updateInstallmentsFrom(
+            db,
+            parcel.group,
+            parcel.number,
+            transaction,
+          );
         }
       }
       // Numa compra parcelada, o aviso de orçamento olha o mês da 1ª parcela.
       if (kind === 'expense' && !schedule) {
         // Sem await: o modal fecha na hora e o aviso chega logo depois.
-        checkBudgetAlert(db, categoryId, date).catch(() => { });
+        checkBudgetAlert(db, categoryId, date).catch(() => {});
       }
       router.back();
     } catch (error) {
@@ -337,7 +395,7 @@ export default function TransactionForm() {
               router.back();
             },
           },
-        ]
+        ],
       );
       return;
     }
@@ -364,7 +422,7 @@ export default function TransactionForm() {
               router.back();
             },
           },
-        ]
+        ],
       );
       return;
     }
@@ -406,9 +464,17 @@ export default function TransactionForm() {
     <Stack.Screen
       options={{
         title,
-        headerLeft: () => <HeaderButton title="Cancelar" onPress={() => router.back()} />,
+        headerLeft: () => (
+          <HeaderButton title="Cancelar" onPress={() => router.back()} />
+        ),
         headerRight: () =>
-          canSave ? <HeaderButton title={mode === 'confirm' ? 'Confirmar' : 'Salvar'} bold onPress={onSave} /> : null,
+          canSave ? (
+            <HeaderButton
+              title={mode === 'confirm' ? 'Confirmar' : 'Salvar'}
+              bold
+              onPress={onSave}
+            />
+          ) : null,
       }}
     />
   );
@@ -439,7 +505,12 @@ export default function TransactionForm() {
 
   // ── Formulário ──
 
-  const amountColor = kind === 'income' ? theme.income : kind === 'expense' ? theme.expense : theme.transfer;
+  const amountColor =
+    kind === 'income'
+      ? theme.income
+      : kind === 'expense'
+        ? theme.expense
+        : theme.transfer;
   const dateLabel = usesBusinessDayN
     ? 'A partir de'
     : mode === 'editRecurrence'
@@ -461,7 +532,11 @@ export default function TransactionForm() {
           options={[
             { value: 'expense', label: 'Despesa', color: theme.expense },
             { value: 'income', label: 'Receita', color: theme.income },
-            { value: 'transfer', label: 'Transferência', color: theme.transfer },
+            {
+              value: 'transfer',
+              label: 'Transferência',
+              color: theme.transfer,
+            },
           ]}
         />
 
@@ -478,7 +553,9 @@ export default function TransactionForm() {
           <TextField
             value={description}
             onChangeText={setDescription}
-            placeholder={isTransfer ? 'Ex.: Reserva do mês' : 'Ex.: Almoço, Uber, Netflix'}
+            placeholder={
+              isTransfer ? 'Ex.: Reserva do mês' : 'Ex.: Almoço, Uber, Netflix'
+            }
             returnKeyType="done"
           />
         </Field>
@@ -494,7 +571,13 @@ export default function TransactionForm() {
                   icon={c.icon}
                   color={c.color}
                   selected={selectedParentId === c.id}
-                  onPress={() => setCategoryId(selectedParentId === c.id && categoryId === c.id ? null : c.id)}
+                  onPress={() =>
+                    setCategoryId(
+                      selectedParentId === c.id && categoryId === c.id
+                        ? null
+                        : c.id,
+                    )
+                  }
                 />
               ))}
             </View>
@@ -589,8 +672,13 @@ export default function TransactionForm() {
 
         {/* Editando uma parcela já salva */}
         {parcel && (
-          <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
-            Parcela {parcel.number} de {parcel.count}. Valor e data desta parcela não mudam as outras.
+          <ThemedText
+            type="small"
+            themeColor="textSecondary"
+            style={styles.hint}
+          >
+            Parcela {parcel.number} de {parcel.count}. Valor e data desta
+            parcela não mudam as outras.
           </ThemedText>
         )}
 
@@ -599,10 +687,19 @@ export default function TransactionForm() {
           <Field label="Repetir">
             <View style={styles.wrap}>
               {mode === 'create' && (
-                <Chip label="Não repetir" selected={repeat === null} onPress={() => setRepeat(null)} />
+                <Chip
+                  label="Não repetir"
+                  selected={repeat === null}
+                  onPress={() => setRepeat(null)}
+                />
               )}
               {(Object.keys(FREQUENCY_LABELS) as Frequency[]).map((f) => (
-                <Chip key={f} label={FREQUENCY_LABELS[f]} selected={repeat === f} onPress={() => setRepeat(f)} />
+                <Chip
+                  key={f}
+                  label={FREQUENCY_LABELS[f]}
+                  selected={repeat === f}
+                  onPress={() => setRepeat(f)}
+                />
               ))}
             </View>
           </Field>
@@ -623,8 +720,12 @@ export default function TransactionForm() {
                 {usesBusinessDayN && (
                   <Stepper
                     label={`${businessDayN}º dia útil`}
-                    onDecrease={() => setBusinessDayN((n) => Math.max(1, (n ?? 1) - 1))}
-                    onIncrease={() => setBusinessDayN((n) => Math.min(23, (n ?? 1) + 1))}
+                    onDecrease={() =>
+                      setBusinessDayN((n) => Math.max(1, (n ?? 1) - 1))
+                    }
+                    onIncrease={() =>
+                      setBusinessDayN((n) => Math.min(23, (n ?? 1) + 1))
+                    }
                   />
                 )}
               </Field>
@@ -635,9 +736,16 @@ export default function TransactionForm() {
                 <Segmented
                   value={businessDays}
                   onChange={setBusinessDays}
-                  options={(Object.keys(BUSINESS_DAY_LABELS) as BusinessDayRule[]).map((rule) => ({
+                  options={(
+                    Object.keys(BUSINESS_DAY_LABELS) as BusinessDayRule[]
+                  ).map((rule) => ({
                     value: rule,
-                    label: rule === 'none' ? 'Manter' : rule === 'next' ? 'Dia seguinte' : 'Dia anterior',
+                    label:
+                      rule === 'none'
+                        ? 'Manter'
+                        : rule === 'next'
+                          ? 'Dia seguinte'
+                          : 'Dia anterior',
                   }))}
                 />
               </Field>
@@ -666,8 +774,13 @@ export default function TransactionForm() {
             </Field>
 
             {/* Resumo da regra, ex.: "Todo dia 10. Próxima: 10/12/2026." */}
-            <ThemedText type="small" themeColor="textSecondary" style={styles.hint}>
-              {describeSchedule(schedule)}. Próxima: {formatShortDate(actualDate(schedule, schedule.anchor_date))}.
+            <ThemedText
+              type="small"
+              themeColor="textSecondary"
+              style={styles.hint}
+            >
+              {describeSchedule(schedule)}. Próxima:{' '}
+              {formatShortDate(actualDate(schedule, schedule.anchor_date))}.
             </ThemedText>
           </>
         )}
@@ -685,14 +798,30 @@ export default function TransactionForm() {
 
         {/* Botões do modo: salvar/confirmar, pular, pausar e apagar */}
         <View style={styles.actions}>
-          <Button title={mode === 'confirm' ? 'Confirmar' : 'Salvar'} onPress={onSave} disabled={!canSave} />
-          {mode === 'confirm' && <Button title="Pular desta vez" variant="secondary" onPress={onSkip} />}
+          <Button
+            title={mode === 'confirm' ? 'Confirmar' : 'Salvar'}
+            onPress={onSave}
+            disabled={!canSave}
+          />
+          {mode === 'confirm' && (
+            <Button
+              title="Pular desta vez"
+              variant="secondary"
+              onPress={onSkip}
+            />
+          )}
           {mode === 'editRecurrence' && recurrence && (
-            <Button title={recurrence.paused ? 'Retomar' : 'Pausar'} variant="secondary" onPress={onTogglePause} />
+            <Button
+              title={recurrence.paused ? 'Retomar' : 'Pausar'}
+              variant="secondary"
+              onPress={onTogglePause}
+            />
           )}
           {(mode === 'edit' || mode === 'editRecurrence') && (
             <Button
-              title={mode === 'edit' ? 'Apagar lançamento' : 'Apagar recorrência'}
+              title={
+                mode === 'edit' ? 'Apagar lançamento' : 'Apagar recorrência'
+              }
               variant="danger"
               onPress={onDelete}
             />
@@ -712,7 +841,9 @@ export default function TransactionForm() {
 function firstNominal(date: string, businessDayN: number | null) {
   if (!businessDayN) return date;
   const monthStart = `${date.slice(0, 7)}-01`;
-  return nthBusinessDay(monthStart, businessDayN) < date ? addMonthsClamped(monthStart, 1) : monthStart;
+  return nthBusinessDay(monthStart, businessDayN) < date
+    ? addMonthsClamped(monthStart, 1)
+    : monthStart;
 }
 
 /** Botões − e + em volta de um rótulo, ex.: "−  5º dia útil  +". */
@@ -732,7 +863,11 @@ function Stepper({
         accessibilityRole="button"
         accessibilityLabel="Diminuir"
         onPress={onDecrease}
-        style={[styles.stepperButton, { backgroundColor: theme.backgroundElement }]}>
+        style={[
+          styles.stepperButton,
+          { backgroundColor: theme.backgroundElement },
+        ]}
+      >
         <ThemedText type="smallBold">−</ThemedText>
       </Pressable>
       <ThemedText type="smallBold" style={styles.stepperLabel}>
@@ -742,7 +877,11 @@ function Stepper({
         accessibilityRole="button"
         accessibilityLabel="Aumentar"
         onPress={onIncrease}
-        style={[styles.stepperButton, { backgroundColor: theme.backgroundElement }]}>
+        style={[
+          styles.stepperButton,
+          { backgroundColor: theme.backgroundElement },
+        ]}
+      >
         <ThemedText type="smallBold">+</ThemedText>
       </Pressable>
     </View>
